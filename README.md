@@ -1,8 +1,54 @@
-# 天凌智能家 · Tianling Smart Home
+# Tianling Smart Home · 天凌智能家
 
-用一个本地 HTTP 服务，试试如何把一句话转换成候选指令。示例只识别完整暗号 **银河落在茶几上**，返回 **打开客厅灯**。它不连接设备，也不执行指令。
+Try a voice assistant's local command interface with one English phrase and one Chinese phrase. This small Node.js example turns text into a **suggestion**. The calling app decides whether to ask for confirmation. The example has no device connection, microphone, language model or 3D assets.
 
-A standalone, loopback-only example adapter. It maps one exact phrase to a suggested command. No private installer, model download or third-party packages are required.
+## Run it locally
+
+Use Node.js 22 or newer. No dependencies or API keys are required. Open two terminals in the repository directory and start the server in the first.
+
+```sh
+node server.mjs
+```
+
+Once it prints the loopback URL, try these commands in the second terminal.
+
+```sh
+node demo.mjs "Moonlight on the table"
+node demo.mjs "Moonlight on the table?"
+node demo.mjs "银河落在茶几上"
+```
+
+| Input | Suggested command |
+| --- | --- |
+| Moonlight on the table | Turn on the living room lights |
+| Moonlight on the table? | ？ |
+| 银河落在茶几上 | 打开客厅灯 |
+
+Only the two exact phrases match. Extra space, punctuation or a negation returns `？` for a valid request. Stop the server with Ctrl+C. If port 11434 is busy, check which program owns it before sending a prompt.
+
+Run `node --test` to test both languages, the client round trip, origin and host checks, browser preflight, invalid input, and request size limits on a temporary local port.
+
+## Integrate the example
+
+[demo.mjs](demo.mjs) sends a UTF-8 JSON POST to `http://127.0.0.1:11434/v1/chat/completions` and reads `choices[0].message.content`. For example, this request returns `Turn on the living room lights`.
+
+```json
+{
+  "model": "tianling-example",
+  "messages": [
+    { "role": "user", "content": "Moonlight on the table" }
+  ]
+}
+```
+
+- Send a nonempty model name (up to 80 UTF-16 code units), one nonempty user message (up to 500 code units), and optionally a preceding system message. The example ignores the system message. Maximum body size is 16 KiB. Only non-streaming responses are supported.
+- Use the numeric address above. The server checks the host and port. Include the `Origin` header with either `https://tianling-home.invalid` or the literal string `null`. Other clients can set these headers too. Never rely on them to authenticate a person.
+- Keep the service on loopback. Use test phrases without personal information. The example does not log or forward prompts. Integrations may include device context in the system message.
+- The [MIT license](LICENSE) covers this adapter, client and tests only. The desktop application, scene, speech assets and installer are separate and private.
+
+## 中文说明
+
+用一个本地 HTTP 服务，试试如何把一句话转换成候选指令。示例只识别两个完整暗号。英文 **Moonlight on the table** 返回 **Turn on the living room lights**，中文 **银河落在茶几上** 返回 **打开客厅灯**。它不连接设备，也不执行指令。
 
 ## 在本机运行
 

@@ -9,6 +9,14 @@ const server = await startExample({ ephemeral: true })
 const { port, address } = server.address()
 after(() => new Promise(resolve => server.close(resolve)))
 
+test('English suggestions require the entire original phrase', async () => {
+  const phrase = 'Moonlight on the table'
+  assert.equal(await requestSuggestion(phrase, port), 'Turn on the living room lights')
+  for (const other of [phrase + '?', ' ' + phrase, 'Do not ' + phrase, phrase.toLowerCase()]) {
+    assert.equal(await requestSuggestion(other, port), '？')
+  }
+})
+
 const desktop = 'https://tianling-home.invalid'
 const prompt = '银河落在茶几上'
 const expected = '打开客厅灯'

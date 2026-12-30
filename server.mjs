@@ -20,6 +20,7 @@ function suggest(body) {
   const last = messages.at(-1)
   if (last?.role !== 'user' || typeof last.content !== 'string' ||
       !last.content.trim() || last.content.length > 500) return
+  if (last.content === 'Moonlight on the table') return 'Turn on the living room lights'
   return last.content === '银河落在茶几上' ? '打开客厅灯' : '？'
 }
 
@@ -113,8 +114,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log('http://127.0.0.1:11434/v1/chat/completions')
   } catch (error) {
     console.error(error.code === 'EADDRINUSE'
-      ? '端口 11434 已被占用，示例未启动。'
-      : '本地示例未能启动。')
+      ? 'Port 11434 is busy. 示例未启动，端口已占用。'
+      : 'Could not start the local example. 本地示例未能启动。')
     process.exitCode = 1
   }
 }

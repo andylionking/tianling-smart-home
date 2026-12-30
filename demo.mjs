@@ -9,7 +9,7 @@ export async function requestSuggestion(input, port = 11434) {
     temperature: 0,
     max_tokens: 64,
     messages: [
-      { role: 'system', content: '返回一条候选指令。无法判断时只返回问号。' },
+      { role: 'system', content: 'Return a single candidate command or a question mark.' },
       { role: 'user', content: input }
     ]
   })
@@ -51,7 +51,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     console.log(await requestSuggestion(process.argv[2] ?? '银河落在茶几上'))
   } catch {
-    console.error('没有收到有效回复。请检查本机示例服务是否已启动。')
+    console.error('No valid reply. Check that the local example server is running.')
     process.exitCode = 1
   }
 }
